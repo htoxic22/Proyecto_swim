@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swim Analyzer - Sistema de Análisis de Natación</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <h1>SwimAnalyzer</h1>
+    <p>Sistema de análisis biomecánico</p>
+  </div>
+  <nav class="nav">
+    <a onclick="showPage('dashboard', this)" class="active">Dashboard</a>
+    <a onclick="showPage('nadadores', this)">Nadadores</a>
+    <a onclick="showPage('metricas', this)">Métricas SWOLF</a>
+    <a onclick="showPage('analisis', this)">Análisis YOLO</a>
+    <a onclick="showPage('chatbot', this)">Chatbot Entrenador</a>
+    <a onclick="showPage('competencias', this)">Competencias</a>
+  </nav>
+</div>
+
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="header">
+      <h2>Dashboard General</h2>
+      <p>Resumen del sistema de análisis de natación</p>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="number" id="total-nadadores">-</div><div class="label">Nadadores registrados</div></div>
+      <div class="card"><div class="number" id="total-sesiones">-</div><div class="label">Sesiones de entrenamiento</div></div>
+      <div class="card"><div class="number" id="mejor-swolf">-</div><div class="label">Mejor SWOLF registrado</div></div>
+      <div class="card"><div class="number" id="total-competencias">-</div><div class="label">Competencias registradas</div></div>
+    </div>
+    <div class="section">
+      <h3>Nadadores del equipo</h3>
+      <table>
+        <thead><tr><th>Nombre</th><th>Categoría</th><th>Peso</th><th>Altura</th></tr></thead>
+        <tbody id="tabla-dashboard"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- NADADORES -->
+  <div class="page" id="page-nadadores">
+    <div class="header">
+      <h2>Gestión de Nadadores</h2>
+      <p>Registra y administra los atletas del equipo</p>
+    </div>
+    <div class="section">
+      <h3>Agregar nuevo nadador</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Nombre</label><input id="n-nombre" placeholder="Carlos"></div>
+        <div class="form-group"><label>Apellido</label><input id="n-apellido" placeholder="Martínez"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Peso (kg)</label><input id="n-peso" type="number" placeholder="72.5"></div>
+        <div class="form-group"><label>Altura (cm)</label><input id="n-altura" type="number" placeholder="182"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Fecha nacimiento</label><input id="n-fecha" type="date"></div>
+        <div class="form-group"><label>Categoría</label>
+          <select id="n-categoria">
+            <option>Juvenil A</option><option>Juvenil B</option><option>Absoluto</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="crearNadador()">Registrar nadador</button>
+    </div>
+    <div class="section">
+      <h3>Lista de nadadores</h3>
+      <table>
+        <thead><tr><th>ID</th><th>Nombre</th><th>Categoría</th><th>Peso</th><th>Altura</th></tr></thead>
+        <tbody id="tabla-nadadores"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MÉTRICAS -->
+  <div class="page" id="page-metricas">
+    <div class="header">
+      <h2>Métricas SWOLF</h2>
+      <p>Análisis biomecánico y progresión por atleta</p>
+    </div>
+    <div class="section">
+      <h3>Seleccionar atleta</h3>
+      <div class="form-group">
+        <label>Nadador</label>
+        <select id="m-nadador" onchange="cargarSwolf()">
+          <option value="">-- Selecciona --</option>
+        </select>
+      </div>
+    </div>
+    <div class="section">
+      <h3>Progresión SWOLF</h3>
+      <canvas id="chart-swolf" height="100"></canvas>
+    </div>
+    <div class="section">
+      <h3>Registrar nueva métrica</h3>
+      <div class="form-row">
+        <div class="form-group"><label>ID Sesión</label><input id="met-sesion" type="number" placeholder="1"></div>
+        <div class="form-group"><label>Tiempo (segundos)</label><input id="met-tiempo" type="number" placeholder="58.5"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Brazadas por piscina</label><input id="met-brazadas" type="number" placeholder="18"></div>
+        <div class="form-group"><label>Ángulo entrada mano (°)</label><input id="met-angulo" type="number" placeholder="42"></div>
+      </div>
+      <button class="btn btn-primary" onclick="registrarMetrica()">Registrar métrica</button>
+      <p id="swolf-calculado" style="margin-top:12px;color:#4fc3f7;font-weight:600;"></p>
+    </div>
+  </div>
+
+  <!-- ANÁLISIS YOLO -->
+  <div class="page" id="page-analisis">
+    <div class="header">
+      <h2>Análisis Biomecánico YOLO-Pose</h2>
+      <p>Procesamiento de video y extracción de ángulos corporales en tiempo real</p>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="number" id="y-angulo">42.5°</div><div class="label">Ángulo entrada mano</div></div>
+      <div class="card"><div class="number" id="y-subacuatica">5.2m</div><div class="label">Distancia subacuática</div></div>
+      <div class="card"><div class="number" id="y-reaccion">0.68s</div><div class="label">Tiempo de reacción</div></div>
+      <div class="card"><div class="number" id="y-eficiencia">87%</div><div class="label">Eficiencia biomecánica</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <div class="section">
+        <h3>Simulación de cámara — Vista lateral</h3>
+        <div class="video-box" id="video-box">
+          <canvas id="pose-canvas" width="480" height="280"></canvas>
+          <div class="video-overlay">
+            <span class="rec-dot"></span> ANALIZANDO EN VIVO
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:16px;">
+          <button class="btn btn-primary" onclick="iniciarAnalisis()">Iniciar análisis</button>
+          <button class="btn btn-secondary" onclick="detenerAnalisis()">Detener</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Ángulos detectados por YOLO-Pose</h3>
+        <canvas id="chart-angulos" height="200"></canvas>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:0;">
+      <div class="section">
+        <h3>Alertas biomecánicas</h3>
+        <div class="alert-list" id="alert-list">
+          <div class="alert-item ok">Ángulo de entrada de mano óptimo (40-45°)</div>
+          <div class="alert-item warn">Frecuencia de patada baja en el último 25%</div>
+          <div class="alert-item ok">Buena alineación horizontal del cuerpo</div>
+          <div class="alert-item ok">Tiempo de reacción dentro del rango olímpico</div>
+          <div class="alert-item warn">Fase subacuática puede mejorar hasta 7m</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Comparador — Atleta vs Élite</h3>
+        <table>
+          <thead><tr><th>Métrica</th><th>Atleta</th><th>Élite</th></tr></thead>
+          <tbody>
+            <tr><td>Ángulo entrada (°)</td><td><span class="badge badge-green">42.5</span></td><td>44.0</td></tr>
+            <tr><td>Dist. subacuática (m)</td><td><span class="badge badge-amber">5.2</span></td><td>7.0</td></tr>
+            <tr><td>Frecuencia ciclo (Hz)</td><td><span class="badge badge-amber">0.85</span></td><td>0.95</td></tr>
+            <tr><td>SWOLF</td><td><span class="badge badge-amber">76</span></td><td>68</td></tr>
+            <tr><td>Tiempo reacción (s)</td><td><span class="badge badge-green">0.68</span></td><td>0.62</td></tr>
+            <tr><td>Brazadas/piscina</td><td><span class="badge badge-amber">18</span></td><td>16</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHATBOT -->
+  <div class="page" id="page-chatbot">
+    <div class="header">
+      <h2>Chatbot del Entrenador</h2>
+      <p>Motor RAG con IA — consultas basadas en datos reales del atleta</p>
+    </div>
+    <div class="section">
+      <div class="form-group">
+        <label>Seleccionar atleta para analizar</label>
+        <select id="chat-nadador">
+          <option value="">-- Selecciona un nadador --</option>
+        </select>
+      </div>
+      <div class="chat-box" id="chat-box">
+        <div class="msg bot">
+          <div class="name">IA Entrenador</div>
+          <div class="bubble">Hola, selecciona un atleta y hazme una pregunta sobre su rendimiento, estrategia de ritmo o plan de entrenamiento.</div>
+        </div>
+      </div>
+      <div class="chat-input">
+        <input id="chat-input" placeholder="¿Cuál es la estrategia ideal para el 400m libre?" onkeypress="if(event.key==='Enter') enviarConsulta()">
+        <button class="btn btn-primary" onclick="enviarConsulta()">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPETENCIAS -->
+  <div class="page" id="page-competencias">
+    <div class="header">
+      <h2>Competencias</h2>
+      <p>Historial de resultados y marcas personales</p>
+    </div>
+    <div class="section">
+      <div class="form-group">
+        <label>Seleccionar atleta</label>
+        <select id="comp-nadador" onchange="cargarCompetencias()">
+          <option value="">-- Selecciona --</option>
+        </select>
+      </div>
+    </div>
+    <div class="section">
+      <h3>Historial de competencias</h3>
+      <table>
+        <thead><tr><th>Competencia</th><th>Fecha</th><th>Estilo</th><th>Distancia</th><th>Tiempo</th><th>Posición</th></tr></thead>
+        <tbody id="tabla-competencias"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
